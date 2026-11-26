@@ -1,6 +1,7 @@
 import i18next from "i18next"
 import { localeResources } from "./locales/index.ts"
 import { aboutCards, featureCards, navigationItems, plans, segments, teamMembers, visibilityCards } from "./content.js"
+import { bindContactForm, contactEndpoint, saveContactDraft } from "./contact.js"
 import { applySeoTags, buildSeoTags } from "./seo.js"
 import "./index.css"
 
@@ -43,10 +44,7 @@ function icon(name, size = 20) {
     check: '<path d="m5 12 4 4 10-10"/>',
     chevron: '<path d="m7 10 5 5 5-5"/>',
     drop: '<path d="M12 3C9 7 6.5 10 6.5 14a5.5 5.5 0 0 0 11 0C17.5 10 15 7 12 3Z"/>',
-    facebook: '<path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v5h4v-5h3l1-4h-4V9c0-.6.4-1 1-1Z"/>',
     home: '<path d="m3 11 9-8 9 8"/><path d="M5 10v11h14V10M9 21v-7h6v7"/>',
-    instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
-    linkedin: '<path d="M6 9v11M6 5v.01M11 20v-6c0-3 2-5 4.5-5s3.5 2 3.5 5v6M11 10v10"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     play: '<path d="m9 7 9 5-9 5V7Z"/>',
     pressure: '<circle cx="12" cy="12" r="9"/><path d="m12 12 4-4M7 17h10"/>',
@@ -101,17 +99,44 @@ function faqMarkup() {
 }
 
 function contactForm() {
-  return `<form class="contact-form" id="contact-form" novalidate><label>${translate("form.name")}<input aria-invalid="false" aria-describedby="name-error" name="name" placeholder="${translate("form.namePlaceholder")}"/><span class="field-error" id="name-error" hidden>${icon("alert", 14)}${translate("form.errors.name")}</span></label><label>${translate("form.email")}<input aria-invalid="false" aria-describedby="email-error" name="email" placeholder="${translate("form.emailPlaceholder")}" type="email"/><span class="field-error" id="email-error" hidden>${icon("alert", 14)}${translate("form.errors.email")}</span></label><label>${translate("form.message")}<textarea aria-invalid="false" aria-describedby="message-error" name="message" placeholder="${translate("form.messagePlaceholder")}" rows="4"></textarea><span class="field-error" id="message-error" hidden>${icon("alert", 14)}${translate("form.errors.message")}</span></label><div aria-live="polite" class="form-success" hidden>${icon("check", 18)}${translate("form.success")}</div><button class="button button--primary" type="submit">${translate("form.submit")} ${icon("arrow")}</button></form>`
+  return `<form class="contact-form" id="contact-form" action="${contactEndpoint}" method="post" novalidate>
+    <label>${translate("form.name")}
+      <input name="name" placeholder="${translate("form.namePlaceholder")}" autocomplete="name" required>
+      <span class="field-error" id="name-error" hidden>${icon("alert", 14)}${translate("form.errors.name")}</span>
+    </label>
+    <label>${translate("form.email")}
+      <input name="email" placeholder="${translate("form.emailPlaceholder")}" type="email" autocomplete="email" required>
+      <span class="field-error" id="email-error" hidden>${icon("alert", 14)}${translate("form.errors.email")}</span>
+    </label>
+    <label>${translate("form.message")}
+      <textarea name="message" placeholder="${translate("form.messagePlaceholder")}" rows="4" required></textarea>
+      <span class="field-error" id="message-error" hidden>${icon("alert", 14)}${translate("form.errors.message")}</span>
+    </label>
+    <p class="form-disclosure">${translate("form.disclosure")}</p>
+    <p class="form-feedback" role="status"></p>
+    <button class="button button--primary" type="submit"><span data-submit-label>${translate("form.submit")}</span>${icon("arrow")}</button>
+  </form>`
 }
 
 function footer() {
   const groups = [
-    { title: "company", links: ["about", "team", "contact"] },
-    { title: "help", links: ["support", "installation", "faq"] },
-    { title: "community", links: ["stories", "partners", "news"] },
+    { title: "company", links: [["about", "about-us"], ["team", "team"], ["contact", "contact"]] },
+    { title: "help", links: [["faq", "faq"]] },
+    { title: "community", links: [["stories", "testimonies"]] },
   ]
-  const hrefFor = (link) => `#${link === "contact" ? "contact" : link === "about" ? "about-us" : link === "stories" ? "testimonies" : link}`
-  return `<footer><div class="container"><div class="footer-top"><div class="footer-brand">${logo(true)}<p>${translate("footer.description")}</p></div><div class="footer-links">${groups.map((group) => `<div><h3>${translate(`footer.${group.title}`)}</h3>${group.links.map((link) => `<a href="${hrefFor(link)}">${translate(`footer.${link}`)}</a>`).join("")}</div>`).join("")}<div><h3>${translate("footer.follow")}</h3><div class="socials"><span aria-label="Instagram" class="social-link">${icon("instagram")}</span><span aria-label="LinkedIn" class="social-link">${icon("linkedin")}</span><span aria-label="Facebook" class="social-link">${icon("facebook")}</span><span aria-label="X" class="social-link">${icon("x")}</span></div></div></div></div><div class="footer-bottom"><span>${translate("footer.rights")}</span><a href="#terms">${translate("footer.terms")}</a></div></div></footer>`
+  const language = i18next.language.startsWith("es") ? "es" : "en"
+  const termsUrl = `${import.meta.env.BASE_URL}terms/${language}.html`
+
+  return `<footer><div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">${logo(true)}<p>${translate("footer.description")}</p></div>
+      <div class="footer-links">${groups.map(({ title, links }) => `<div>
+        <h3>${translate(`footer.${title}`)}</h3>
+        ${links.map(([label, target]) => `<a href="#${target}">${translate(`footer.${label}`)}</a>`).join("")}
+      </div>`).join("")}</div>
+    </div>
+    <div class="footer-bottom"><span>${translate("footer.rights")}</span><a href="${termsUrl}">${translate("footer.terms")}</a></div>
+  </div></footer>`
 }
 
 function navbar() {
@@ -127,6 +152,7 @@ function render() {
 
 function bindEvents() {
   document.querySelector("#language-select").addEventListener("change", async (event) => {
+    saveContactDraft()
     localStorage.setItem(storageKey, event.target.value)
     await i18next.changeLanguage(event.target.value)
     render()
@@ -152,24 +178,7 @@ function bindEvents() {
     })
   })
 
-  document.querySelector("#contact-form").addEventListener("submit", (event) => {
-    event.preventDefault()
-    const form = event.currentTarget
-    const data = new FormData(form)
-    const errors = {
-      name: !String(data.get("name") ?? "").trim(),
-      email: !/^\S+@\S+\.\S+$/.test(String(data.get("email") ?? "")),
-      message: !String(data.get("message") ?? "").trim(),
-    }
-    Object.entries(errors).forEach(([field, invalid]) => {
-      const input = form.elements[field]
-      input.setAttribute("aria-invalid", String(invalid))
-      document.querySelector(`#${field}-error`).hidden = !invalid
-    })
-    const valid = !Object.values(errors).some(Boolean)
-    form.querySelector(".form-success").hidden = !valid
-    if (valid) form.reset()
-  })
+  bindContactForm(document.querySelector("#contact-form"), translate)
 }
 
 render()
