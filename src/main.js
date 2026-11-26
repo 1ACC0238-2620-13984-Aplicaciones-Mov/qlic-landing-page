@@ -1,6 +1,6 @@
 import i18next from "i18next"
 import { localeResources } from "./locales/index.ts"
-import { aboutCards, featureCards, navigationItems, plans, segments, teamMembers, visibilityCards } from "./content.js"
+import { aboutCards, featureCards, mobileNavigationItems, navigationItems, plans, segments, teamMembers, visibilityCards } from "./content.js"
 import { bindContactForm, contactEndpoint, saveContactDraft } from "./contact.js"
 import { applySeoTags, buildSeoTags } from "./seo.js"
 import "./index.css"
@@ -46,7 +46,6 @@ function icon(name, size = 20) {
     drop: '<path d="M12 3C9 7 6.5 10 6.5 14a5.5 5.5 0 0 0 11 0C17.5 10 15 7 12 3Z"/>',
     home: '<path d="m3 11 9-8 9 8"/><path d="M5 10v11h14V10M9 21v-7h6v7"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-    play: '<path d="m9 7 9 5-9 5V7Z"/>',
     pressure: '<circle cx="12" cy="12" r="9"/><path d="m12 12 4-4M7 17h10"/>',
     report: '<path d="M6 2h9l4 4v16H6zM14 2v5h5M9 12h6M9 16h6"/>',
     temperature: '<path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M12 8v8"/>',
@@ -55,8 +54,10 @@ function icon(name, size = 20) {
   return `<svg aria-hidden="true" fill="none" height="${size}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="${size}">${paths[name] ?? ""}</svg>`
 }
 
-function logo(light = false) {
-  return `<a class="logo ${light ? "logo--light" : ""}" href="#top" aria-label="Qlic home"><span>${icon("drop", 20)}</span>Qlic</a>`
+function logo() {
+  return `<a class="logo" href="#top" aria-label="${translate("nav.home")}">
+    <img src="${import.meta.env.BASE_URL}qlic-logo.webp" width="400" height="224" alt="Qlic">
+  </a>`
 }
 
 function button(label, href = "#", outline = false, extra = "") {
@@ -64,12 +65,40 @@ function button(label, href = "#", outline = false, extra = "") {
 }
 
 function section({ eyebrow, title, intro = "", id = "", soft = false, content }) {
-  return `<section class="section ${soft ? "section--soft" : ""}"${id ? ` id="${id}"` : ""}><div class="container"><div class="section-heading"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2>${intro ? `<p>${intro}</p>` : ""}</div>${content}</div></section>`
+  return `<section class="section ${soft ? "section--soft" : ""}"${id ? ` id="${id}" tabindex="-1"` : ""}><div class="container"><div class="section-heading"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2>${intro ? `<p>${intro}</p>` : ""}</div>${content}</div></section>`
 }
 
-function dashboardPreview() {
-  const days = translate("dashboard.days", { returnObjects: true })
-  return `<div class="dashboard"><div class="dashboard__topbar">${logo()}<div class="dashboard__avatar"></div></div><div class="dashboard__content"><div class="dashboard__greeting"><div><small>${translate("dashboard.greeting")}</small><strong>${translate("dashboard.title")}</strong></div><span>${translate("dashboard.today")}⌄</span></div><div class="metric-grid"><div><span class="metric-icon">${icon("drop", 18)}</span><small>${translate("dashboard.liveFlow")}</small><strong>8.4 <em>${translate("dashboard.flowUnit")}</em></strong><i class="positive">${translate("dashboard.change")}</i></div><div><span class="metric-icon">${icon("pressure", 18)}</span><small>${translate("dashboard.pressure")}</small><strong>3.1 <em>${translate("dashboard.pressureUnit")}</em></strong><i>${translate("dashboard.healthy")}</i></div><div><span class="metric-icon">${icon("temperature", 18)}</span><small>${translate("dashboard.temperature")}</small><strong>18° <em>${translate("dashboard.temperatureUnit")}</em></strong><i>${translate("dashboard.normal")}</i></div></div><div class="usage-chart"><div><strong>${translate("dashboard.consumption")}</strong><span>${translate("dashboard.period")}</span></div><svg viewBox="0 0 520 160" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0C4AFD" stop-opacity=".16"/><stop offset="100%" stop-color="#0C4AFD" stop-opacity="0"/></linearGradient></defs><path class="chart-area" d="M0 130 C50 126 48 70 105 82 S178 124 224 88 S296 32 350 64 S430 105 520 30 V160 H0Z"/><path class="chart-line" d="M0 130 C50 126 48 70 105 82 S178 124 224 88 S296 32 350 64 S430 105 520 30"/></svg><div class="chart-labels">${days.map((day) => `<span>${escapeHtml(day)}</span>`).join("")}</div></div></div></div>`
+function hero() {
+  return `<section class="hero" id="product">
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <h1>${translate("hero.title")}</h1>
+        <p>${translate("hero.description")}</p>
+        <div class="hero__buttons">
+          ${button(`${translate("hero.primaryCta")} ${icon("arrow", 18)}`, "#pricing")}
+          ${button(translate("hero.secondaryCta"), "#about-the-product", true)}
+        </div>
+      </div>
+      <figure class="hero__preview">
+        <div class="hero__phone">
+          <img src="${import.meta.env.BASE_URL}android-dashboard-demo.webp" width="720" height="1560" alt="${escapeHtml(translate("hero.previewAlt"))}" fetchpriority="high">
+        </div>
+        <figcaption>${translate("hero.previewCaption")}</figcaption>
+      </figure>
+    </div>
+  </section>`
+}
+
+function productWalkthrough() {
+  const steps = translate("sections.product.steps", { returnObjects: true })
+  return `<section class="section walkthrough" id="about-the-product" tabindex="-1">
+    <div class="container">
+      <div class="section-heading"><h2>${translate("sections.product.title")}</h2></div>
+      <ol class="three-grid walkthrough__steps">
+        ${steps.map(({ title, text }) => `<li><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></li>`).join("")}
+      </ol>
+    </div>
+  </section>`
 }
 
 function infoCards(cards, translationPath, numbered = false) {
@@ -129,7 +158,7 @@ function footer() {
 
   return `<footer><div class="container">
     <div class="footer-top">
-      <div class="footer-brand">${logo(true)}<p>${translate("footer.description")}</p></div>
+      <div class="footer-brand">${logo()}<p>${translate("footer.description")}</p></div>
       <div class="footer-links">${groups.map(({ title, links }) => `<div>
         <h3>${translate(`footer.${title}`)}</h3>
         ${links.map(([label, target]) => `<a href="#${target}">${translate(`footer.${label}`)}</a>`).join("")}
@@ -141,11 +170,60 @@ function footer() {
 
 function navbar() {
   const locale = i18next.language.startsWith("es") ? "es-419" : "en"
-  return `<header class="navbar"><div class="container navbar__inner">${logo()}<nav aria-label="${translate("nav.product")}" class="desktop-nav">${navigationItems.map((item) => `<a href="${item.href}">${translate(`nav.${item.id}`)}</a>`).join("")}</nav><div class="navbar__actions"><label class="language"><span class="sr-only">${translate("nav.language")}</span><select aria-label="${translate("nav.language")}" id="language-select"><option value="en" ${locale === "en" ? "selected" : ""}>EN</option><option value="es-419" ${locale === "es-419" ? "selected" : ""}>ES</option></select></label>${button(translate("nav.contact"), "#contact")}<button aria-controls="mobile-navigation" aria-expanded="false" aria-label="${translate("nav.openMenu")}" class="mobile-menu-toggle" id="mobile-menu-toggle">${icon("menu")}</button></div></div><nav aria-label="${translate("nav.product")}" class="mobile-nav" id="mobile-navigation">${navigationItems.map((item) => `<a href="${item.href}">${translate(`nav.${item.id}`)}</a>`).join("")}<a class="mobile-nav__cta" href="#contact">${translate("nav.contact")} ${icon("arrow", 17)}</a></nav></header>`
+  return `<header class="navbar">
+    <div class="container navbar__inner">
+      ${logo()}
+      <nav aria-label="${translate("nav.label")}" class="desktop-nav">
+        ${navigationItems.map(({ id, href }) => `<a href="${href}">${translate(`nav.${id}`)}</a>`).join("")}
+      </nav>
+      <div class="navbar__actions">
+        <label class="language">
+          <span class="sr-only">${translate("nav.language")}</span>
+          <select id="language-select">
+            <option value="en" ${locale === "en" ? "selected" : ""}>EN</option>
+            <option value="es-419" ${locale === "es-419" ? "selected" : ""}>ES</option>
+          </select>
+        </label>
+        ${button(translate("nav.contact"), "#contact")}
+        <button type="button" aria-controls="mobile-navigation" aria-expanded="false" aria-label="${translate("nav.openMenu")}" class="mobile-menu-toggle" id="mobile-menu-toggle">${icon("menu")}</button>
+      </div>
+    </div>
+    <nav aria-label="${translate("nav.label")}" class="mobile-nav" id="mobile-navigation" hidden>
+      ${mobileNavigationItems.map(({ id, href }) => id === "contact"
+        ? `<a href="${href}" class="mobile-nav__cta">${translate("nav.contact")} ${icon("arrow", 17)}</a>`
+        : `<a href="${href}">${translate(`nav.${id}`)}</a>`).join("")}
+    </nav>
+  </header>`
 }
 
 function render() {
-  root.innerHTML = `<div id="top"><a class="skip-link" href="#main-content">Skip to content</a>${navbar()}<main id="main-content"><section class="hero" id="product"><div class="container hero__grid"><div class="hero__content"><span class="eyebrow">${translate("hero.eyebrow")}</span><h1>${translate("hero.title")}</h1><p>${translate("hero.description")}</p><div class="hero__buttons">${button(`${translate("hero.primaryCta")} ${icon("arrow")}`, "#pricing")}${button(translate("hero.secondaryCta"), "#about-the-product", true)}</div><div class="chips">${["realtime", "alerts", "reports"].map((chip) => `<span>${icon("check", 15)}${translate(`hero.chips.${chip}`)}</span>`).join("")}</div></div>${dashboardPreview()}</div></section>${section({ eyebrow: translate("sections.visibility.eyebrow"), title: translate("sections.visibility.title"), intro: translate("sections.visibility.intro"), content: infoCards(visibilityCards, "sections.visibility.cards", true) })}${section({ eyebrow: translate("sections.about.eyebrow"), title: translate("sections.about.title"), id: "about-us", content: infoCards(aboutCards, "sections.about.cards") })}${section({ eyebrow: translate("sections.team.eyebrow"), title: translate("sections.team.title"), intro: translate("sections.team.intro"), id: "team", content: teamCards() })}${section({ eyebrow: translate("sections.solutions.eyebrow"), title: translate("sections.solutions.title"), id: "solutions", soft: true, content: segmentCards() })}${section({ eyebrow: translate("sections.features.eyebrow"), title: translate("sections.features.title"), id: "features", content: infoCards(featureCards, "sections.features.cards") })}${section({ eyebrow: translate("sections.product.eyebrow"), title: translate("sections.product.title"), id: "about-the-product", content: `<div class="video"><div class="video__content"><span class="eyebrow">${translate("sections.product.label")}</span><strong>${translate("sections.product.headline")}</strong></div><button type="button" aria-label="${translate("sections.product.play")}">${icon("play", 30)}</button><span class="video__duration">${translate("sections.product.duration")}</span></div>` })}${section({ eyebrow: translate("sections.stories.eyebrow"), title: translate("sections.stories.title"), id: "testimonies", content: testimonials() })}${section({ eyebrow: translate("sections.pricing.eyebrow"), title: translate("sections.pricing.title"), id: "pricing", content: plansMarkup() })}${section({ eyebrow: translate("sections.faq.eyebrow"), title: translate("sections.faq.title"), id: "faq", content: faqMarkup() })}<section class="contact-section" id="contact"><div class="container contact-grid"><div><span class="eyebrow">${translate("form.eyebrow")}</span><h2>${translate("form.title")}</h2><p>${translate("form.intro")}</p></div>${contactForm()}</div></section></main>${footer()}</div>`
+  root.innerHTML = `<div id="top">
+    <a class="skip-link" href="#main-content">${translate("nav.skip")}</a>
+    ${navbar()}
+    <main id="main-content" tabindex="-1">
+      ${hero()}
+      ${productWalkthrough()}
+      ${section({ eyebrow: translate("sections.visibility.eyebrow"), title: translate("sections.visibility.title"), intro: translate("sections.visibility.intro"), content: infoCards(visibilityCards, "sections.visibility.cards", true) })}
+      ${section({ eyebrow: translate("sections.about.eyebrow"), title: translate("sections.about.title"), id: "about-us", content: infoCards(aboutCards, "sections.about.cards") })}
+      ${section({ eyebrow: translate("sections.team.eyebrow"), title: translate("sections.team.title"), intro: translate("sections.team.intro"), id: "team", content: teamCards() })}
+      ${section({ eyebrow: translate("sections.solutions.eyebrow"), title: translate("sections.solutions.title"), id: "solutions", soft: true, content: segmentCards() })}
+      ${section({ eyebrow: translate("sections.features.eyebrow"), title: translate("sections.features.title"), id: "features", content: infoCards(featureCards, "sections.features.cards") })}
+      ${section({ eyebrow: translate("sections.stories.eyebrow"), title: translate("sections.stories.title"), id: "testimonies", content: testimonials() })}
+      ${section({ eyebrow: translate("sections.pricing.eyebrow"), title: translate("sections.pricing.title"), id: "pricing", content: plansMarkup() })}
+      ${section({ eyebrow: translate("sections.faq.eyebrow"), title: translate("sections.faq.title"), id: "faq", content: faqMarkup() })}
+      <section class="contact-section" id="contact" tabindex="-1">
+        <div class="container contact-grid">
+          <div>
+            <span class="eyebrow">${translate("form.eyebrow")}</span>
+            <h2>${translate("form.title")}</h2>
+            <p>${translate("form.intro")}</p>
+          </div>
+          ${contactForm()}
+        </div>
+      </section>
+    </main>
+    ${footer()}
+  </div>`
   applySeoTags(buildSeoTags({ title: translate("meta.title"), description: translate("meta.description"), keywords: seoKeywords[i18next.language] ?? seoKeywords.en, author: "Qlic Team", canonical: canonicalUrl, locale: i18next.language }))
   bindEvents()
 }
@@ -160,13 +238,25 @@ function bindEvents() {
 
   const menuButton = document.querySelector("#mobile-menu-toggle")
   const mobileNav = document.querySelector("#mobile-navigation")
-  menuButton.addEventListener("click", () => {
-    const open = mobileNav.classList.toggle("mobile-nav--open")
+  function setMobileMenu(open) {
+    mobileNav.hidden = !open
     menuButton.setAttribute("aria-expanded", String(open))
     menuButton.setAttribute("aria-label", translate(open ? "nav.closeMenu" : "nav.openMenu"))
     menuButton.innerHTML = icon(open ? "x" : "menu")
+  }
+
+  menuButton.addEventListener("click", () => setMobileMenu(mobileNav.hidden))
+  menuButton.closest("header").addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || mobileNav.hidden) return
+    setMobileMenu(false)
+    menuButton.focus()
   })
-  mobileNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => mobileNav.classList.remove("mobile-nav--open")))
+  mobileNav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      setMobileMenu(false)
+      document.getElementById(link.hash.slice(1)).focus({ preventScroll: true })
+    })
+  })
 
   document.querySelectorAll("[data-faq]").forEach((buttonElement) => {
     buttonElement.addEventListener("click", () => {

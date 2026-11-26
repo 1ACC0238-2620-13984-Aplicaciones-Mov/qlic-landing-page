@@ -50,7 +50,7 @@ export const plans = [
 ]
 
 export const navigationItems = [
-  { id: "product", href: "#product" },
+  { id: "product", href: "#about-the-product" },
   { id: "about", href: "#about-us" },
   { id: "team", href: "#team" },
   { id: "solutions", href: "#solutions" },
@@ -58,4 +58,10 @@ export const navigationItems = [
   { id: "stories", href: "#testimonies" },
   { id: "pricing", href: "#pricing" },
   { id: "faq", href: "#faq" },
+]
+
+export const mobileNavigationItems = [
+  { id: "product", href: "#about-the-product" },
+  { id: "pricing", href: "#pricing" },
+  { id: "contact", href: "#contact" },
 ]

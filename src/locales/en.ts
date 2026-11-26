@@ -12,36 +12,17 @@ export const en = {
     openMenu: "Open navigation menu",
     closeMenu: "Close navigation menu",
     language: "Language",
+    label: "Main navigation",
+    home: "Qlic home",
+    skip: "Skip to content",
   },
   hero: {
-    eyebrow: "WATER INTELLIGENCE, SIMPLIFIED",
-    title: "Smart water monitoring for homes and businesses",
-    description:
-      "Track volume, pressure and temperature in real time with clear alerts and reports.",
-    primaryCta: "Get started",
+    title: "Water monitoring for homes and businesses",
+    description: "Check your water use in the app, get alerts about possible leaks and see how your consumption changes over time.",
+    primaryCta: "View plans",
     secondaryCta: "See how it works",
-    chips: {
-      realtime: "Real-time data",
-      alerts: "Smart alerts",
-      reports: "Clear reports",
-    },
-  },
-  dashboard: {
-    greeting: "GOOD MORNING",
-    title: "Your water at a glance",
-    today: "Today",
-    liveFlow: "LIVE FLOW",
-    pressure: "PRESSURE",
-    temperature: "TEMPERATURE",
-    flowUnit: "L/min",
-    pressureUnit: "bar",
-    temperatureUnit: "C",
-    change: "↓ 12% today",
-    healthy: "Healthy range",
-    normal: "Normal",
-    consumption: "Water consumption",
-    period: "Last 7 days",
-    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    previewAlt: "Qlic app showing today's usage, flow rate, pressure, active alerts and a seven-day consumption chart.",
+    previewCaption: "Android dashboard · Demo data",
   },
   sections: {
     visibility: {
@@ -120,12 +101,21 @@ export const en = {
       },
     },
     product: {
-      eyebrow: "SEE QLIC IN ACTION",
-      title: "About the product",
-      label: "MEET QLIC",
-      headline: "Every drop, clearly understood.",
-      duration: "01:48",
-      play: "Play product video",
+      title: "How Qlic works",
+      steps: [
+        {
+          title: "Connect a meter",
+          text: "Register the meter in the app and link it to the water point you want to monitor.",
+        },
+        {
+          title: "Check your water use",
+          text: "Use the dashboard to see daily consumption, flow rate and pressure, and check reports to compare periods.",
+        },
+        {
+          title: "Review alerts",
+          text: "When Qlic flags unusual water use, open the alert to see where you should check.",
+        },
+      ],
     },
     stories: {
       eyebrow: "CUSTOMER STORIES",
