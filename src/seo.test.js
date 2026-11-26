@@ -1,32 +1,24 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { buildSeoTags } from "./seo.js"
+import { en } from "./locales/en.ts"
 
 describe("Qlic SEO metadata", () => {
-  it("builds the required static and social metadata for the landing page", () => {
-    const tags = buildSeoTags({
-      title: "Qlic | Smart Water Monitoring",
-      description: "Monitor water use with Qlic.",
-      keywords: "Qlic, smart water monitoring",
-      author: "Qlic Team",
-      canonical: "https://example.com/qlic/",
-      locale: "en",
-    })
+  it("provides the English share card in the HTML crawlers receive", () => {
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8")
+    const publicUrl = "https://1acc0238-2620-13984-aplicaciones-mov.github.io/qlic-landing-page/"
+    const imageUrl = publicUrl + "qlic-share.jpg"
 
-    expect(tags).toEqual({
-      title: "Qlic | Smart Water Monitoring",
-      description: "Monitor water use with Qlic.",
-      keywords: "Qlic, smart water monitoring",
-      author: "Qlic Team",
-      canonical: "https://example.com/qlic/",
-      locale: "en",
-      alternateLocale: "es-419",
-      openGraph: {
-        title: "Qlic | Smart Water Monitoring",
-        description: "Monitor water use with Qlic.",
-        type: "website",
-        url: "https://example.com/qlic/",
-        image: "https://example.com/qlic/og-image.svg",
-      },
-    })
+    expect(html).toContain('<link rel="canonical" href="' + publicUrl + '"')
+    expect(html).toContain('<meta property="og:title" content="' + en.meta.title + '"')
+    expect(html).toContain('<meta property="og:description" content="' + en.meta.description + '"')
+    expect(html).toContain('<meta property="og:image" content="' + imageUrl + '"')
+    expect(html).toContain('<meta property="og:image:type" content="image/jpeg"')
+    expect(html).toContain('<meta property="og:image:width" content="1200"')
+    expect(html).toContain('<meta property="og:image:height" content="630"')
+    expect(html).toContain('<meta property="og:image:alt" content="Qlic')
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image"')
+    expect(html).toContain('<meta name="twitter:image" content="' + imageUrl + '"')
+    expect(readFileSync(new URL("../public/qlic-share.jpg", import.meta.url)).subarray(0, 3))
+      .toEqual(Buffer.from([0xff, 0xd8, 0xff]))
   })
 })

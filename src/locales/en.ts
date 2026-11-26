@@ -22,7 +22,7 @@ export const en = {
     primaryCta: "View plans",
     secondaryCta: "See how it works",
     previewAlt: "Qlic app showing today's usage, flow rate, pressure, active alerts and a seven-day consumption chart.",
-    previewCaption: "Android dashboard · Demo data",
+    previewCaption: "Android dashboard in Spanish · Demo data",
   },
   sections: {
     visibility: {
@@ -125,13 +125,13 @@ export const en = {
           quote:
             "Qlic helped us find a hidden leak in the first week. The dashboard paid for itself almost immediately.",
           name: "Illustrative homeowner",
-          role: "Hogares y Familias",
+          role: "Households and families",
         },
         {
           quote:
             "Our team finally has a simple way to understand water use across the whole operation.",
           name: "Illustrative business owner",
-          role: "PYMES y Comercios",
+          role: "Small businesses and retailers",
         },
         {
           quote:

@@ -3,16 +3,20 @@ import { localeResources } from "./locales/index.ts"
 import { aboutCards, featureCards, mobileNavigationItems, navigationItems, segments, teamMembers, visibilityCards } from "./content.js"
 import { bindContactForm, contactEndpoint, saveContactDraft, selectContactPlan } from "./contact.js"
 import { fallbackPlans, fetchPlanCatalog, planName } from "./plans.js"
-import { applySeoTags, buildSeoTags } from "./seo.js"
+import { applyPageLanguage } from "./seo.js"
 import "./index.css"
 
 const storageKey = "qlic-locale"
-const canonicalUrl = "https://1acc0238-2620-13984-aplicaciones-mov.github.io/qlic-landing-page/"
 const seoKeywords = {
   en: "Qlic, smart water monitoring, leak detection, water consumption, home, business",
   "es-419": "Qlic, monitoreo inteligente de agua, detección de fugas, consumo de agua, hogar, negocio",
 }
-const initialLocale = localStorage.getItem(storageKey) === "es-419" ? "es-419" : "en"
+let initialLocale = "en"
+try {
+  if (localStorage.getItem(storageKey) === "es-419") initialLocale = "es-419"
+} catch {
+  // The language selector also works when browser storage is unavailable.
+}
 
 await i18next.init({
   resources: localeResources,
@@ -22,6 +26,7 @@ await i18next.init({
 })
 
 const root = document.querySelector("#root")
+const openFaqs = new Set()
 let plans = fallbackPlans
 let catalogUnavailable = false
 
@@ -104,8 +109,8 @@ function productWalkthrough() {
   </section>`
 }
 
-function infoCards(cards, translationPath, numbered = false) {
-  return `<div class="three-grid">${cards.map((card, index) => `<article class="info-card"><div class="card-top"><span class="icon-tile">${icon(card.icon)}</span>${numbered ? `<span class="card-number">0${index + 1}</span>` : ""}</div><h3>${translate(`${translationPath}.${card.id}.title`)}</h3><p>${translate(`${translationPath}.${card.id}.text`)}</p></article>`).join("")}</div>`
+function infoCards(cards, translationPath) {
+  return `<div class="three-grid">${cards.map((card) => `<article class="info-card"><div class="card-top"><span class="icon-tile">${icon(card.icon)}</span></div><h3>${translate(`${translationPath}.${card.id}.title`)}</h3><p>${translate(`${translationPath}.${card.id}.text`)}</p></article>`).join("")}</div>`
 }
 
 function teamCards() {
@@ -205,7 +210,13 @@ async function refreshPlans() {
 
 function faqMarkup() {
   const items = translate("sections.faq.items", { returnObjects: true })
-  return `<div class="accordions">${items.map((item, index) => `<article class="accordion"><button type="button" aria-controls="faq-answer-${index}" aria-expanded="false" data-faq="${index}">${escapeHtml(item.question)}${icon("chevron")}</button><p id="faq-answer-${index}" hidden>${escapeHtml(item.answer)}</p></article>`).join("")}</div>`
+  return `<div class="accordions">${items.map((item, index) => {
+    const open = openFaqs.has(index)
+    return `<article class="accordion">
+      <button type="button" aria-controls="faq-answer-${index}" aria-expanded="${open}" data-faq="${index}">${escapeHtml(item.question)}${icon("chevron")}</button>
+      <p id="faq-answer-${index}"${open ? "" : " hidden"}>${escapeHtml(item.answer)}</p>
+    </article>`
+  }).join("")}</div>`
 }
 
 function contactForm() {
@@ -218,18 +229,21 @@ function contactForm() {
       </div>
       <button type="button" data-clear-plan>${translate("form.removePlan")}</button>
     </div>
-    <label>${translate("form.name")}
-      <input name="name" placeholder="${translate("form.namePlaceholder")}" autocomplete="name" required>
+    <div class="form-field">
+      <label for="contact-name">${translate("form.name")}</label>
+      <input id="contact-name" name="name" placeholder="${translate("form.namePlaceholder")}" autocomplete="name" required>
       <span class="field-error" id="name-error" hidden>${icon("alert", 14)}${translate("form.errors.name")}</span>
-    </label>
-    <label>${translate("form.email")}
-      <input name="email" placeholder="${translate("form.emailPlaceholder")}" type="email" autocomplete="email" required>
+    </div>
+    <div class="form-field">
+      <label for="contact-email">${translate("form.email")}</label>
+      <input id="contact-email" name="email" placeholder="${translate("form.emailPlaceholder")}" type="email" autocomplete="email" required>
       <span class="field-error" id="email-error" hidden>${icon("alert", 14)}${translate("form.errors.email")}</span>
-    </label>
-    <label>${translate("form.message")}
-      <textarea name="message" placeholder="${translate("form.messagePlaceholder")}" rows="4" required></textarea>
+    </div>
+    <div class="form-field">
+      <label for="contact-message">${translate("form.message")}</label>
+      <textarea id="contact-message" name="message" placeholder="${translate("form.messagePlaceholder")}" rows="4" required></textarea>
       <span class="field-error" id="message-error" hidden>${icon("alert", 14)}${translate("form.errors.message")}</span>
-    </label>
+    </div>
     <p class="form-disclosure">${translate("form.disclosure")}</p>
     <p class="form-feedback" role="status"></p>
     <button class="button button--primary" type="submit"><span data-submit-label>${translate("form.submit")}</span>${icon("arrow")}</button>
@@ -269,8 +283,8 @@ function navbar() {
         <label class="language">
           <span class="sr-only">${translate("nav.language")}</span>
           <select id="language-select">
-            <option value="en" ${locale === "en" ? "selected" : ""}>EN</option>
-            <option value="es-419" ${locale === "es-419" ? "selected" : ""}>ES</option>
+            <option value="en" lang="en" ${locale === "en" ? "selected" : ""}>EN</option>
+            <option value="es-419" lang="es-419" ${locale === "es-419" ? "selected" : ""}>ES</option>
           </select>
         </label>
         ${button(translate("nav.contact"), "#contact")}
@@ -292,7 +306,7 @@ function render() {
     <main id="main-content" tabindex="-1">
       ${hero()}
       ${productWalkthrough()}
-      ${section({ eyebrow: translate("sections.visibility.eyebrow"), title: translate("sections.visibility.title"), intro: translate("sections.visibility.intro"), content: infoCards(visibilityCards, "sections.visibility.cards", true) })}
+      ${section({ eyebrow: translate("sections.visibility.eyebrow"), title: translate("sections.visibility.title"), intro: translate("sections.visibility.intro"), content: infoCards(visibilityCards, "sections.visibility.cards") })}
       ${section({ eyebrow: translate("sections.about.eyebrow"), title: translate("sections.about.title"), id: "about-us", content: infoCards(aboutCards, "sections.about.cards") })}
       ${section({ eyebrow: translate("sections.team.eyebrow"), title: translate("sections.team.title"), intro: translate("sections.team.intro"), id: "team", content: teamCards() })}
       ${section({ eyebrow: translate("sections.solutions.eyebrow"), title: translate("sections.solutions.title"), id: "solutions", soft: true, content: segmentCards() })}
@@ -313,20 +327,32 @@ function render() {
     </main>
     ${footer()}
   </div>`
-  applySeoTags(buildSeoTags({ title: translate("meta.title"), description: translate("meta.description"), keywords: seoKeywords[i18next.language] ?? seoKeywords.en, author: "Qlic Team", canonical: canonicalUrl, locale: i18next.language }))
+  applyPageLanguage({
+    title: translate("meta.title"),
+    description: translate("meta.description"),
+    keywords: seoKeywords[i18next.language],
+    locale: i18next.language,
+  })
   bindEvents()
 }
 
 function bindEvents() {
   document.querySelector("#language-select").addEventListener("change", async (event) => {
+    const locale = event.currentTarget.value
     saveContactDraft()
-    localStorage.setItem(storageKey, event.target.value)
-    await i18next.changeLanguage(event.target.value)
+    try {
+      localStorage.setItem(storageKey, locale)
+    } catch {
+      // Apply the language for this visit even if the preference cannot be stored.
+    }
+    await i18next.changeLanguage(locale)
     render()
+    document.querySelector("#language-select").focus({ preventScroll: true })
   })
 
   const menuButton = document.querySelector("#mobile-menu-toggle")
   const mobileNav = document.querySelector("#mobile-navigation")
+  const header = menuButton.closest("header")
   function setMobileMenu(open) {
     mobileNav.hidden = !open
     menuButton.setAttribute("aria-expanded", String(open))
@@ -335,10 +361,13 @@ function bindEvents() {
   }
 
   menuButton.addEventListener("click", () => setMobileMenu(mobileNav.hidden))
-  menuButton.closest("header").addEventListener("keydown", (event) => {
+  header.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || mobileNav.hidden) return
     setMobileMenu(false)
     menuButton.focus()
+  })
+  header.addEventListener("focusout", (event) => {
+    if (!mobileNav.hidden && !header.contains(event.relatedTarget)) setMobileMenu(false)
   })
   mobileNav.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => {
@@ -351,8 +380,10 @@ function bindEvents() {
     buttonElement.addEventListener("click", () => {
       const answer = document.querySelector(`#${buttonElement.getAttribute("aria-controls")}`)
       const open = buttonElement.getAttribute("aria-expanded") === "true"
+      const faq = Number(buttonElement.dataset.faq)
+      if (open) openFaqs.delete(faq)
+      else openFaqs.add(faq)
       buttonElement.setAttribute("aria-expanded", String(!open))
-      buttonElement.closest(".accordion").classList.toggle("open", !open)
       answer.hidden = open
     })
   })
