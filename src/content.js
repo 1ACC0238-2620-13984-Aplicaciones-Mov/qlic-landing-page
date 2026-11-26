@@ -44,11 +44,6 @@ export const segments = [
   { id: "businesses", icon: "building" },
 ]
 
-export const plans = [
-  { id: "basic", price: "$12", features: ["oneSensor", "liveMonitoring", "leakAlerts"] },
-  { id: "pro", price: "$29", features: ["threeSensors", "customAlerts", "weeklyReports"] },
-]
-
 export const navigationItems = [
   { id: "product", href: "#about-the-product" },
   { id: "about", href: "#about-us" },

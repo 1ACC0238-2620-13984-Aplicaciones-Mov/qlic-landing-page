@@ -1,7 +1,8 @@
 import i18next from "i18next"
 import { localeResources } from "./locales/index.ts"
-import { aboutCards, featureCards, mobileNavigationItems, navigationItems, plans, segments, teamMembers, visibilityCards } from "./content.js"
-import { bindContactForm, contactEndpoint, saveContactDraft } from "./contact.js"
+import { aboutCards, featureCards, mobileNavigationItems, navigationItems, segments, teamMembers, visibilityCards } from "./content.js"
+import { bindContactForm, contactEndpoint, saveContactDraft, selectContactPlan } from "./contact.js"
+import { fallbackPlans, fetchPlanCatalog, planName } from "./plans.js"
 import { applySeoTags, buildSeoTags } from "./seo.js"
 import "./index.css"
 
@@ -21,6 +22,8 @@ await i18next.init({
 })
 
 const root = document.querySelector("#root")
+let plans = fallbackPlans
+let catalogUnavailable = false
 
 function escapeHtml(value) {
   return String(value)
@@ -118,8 +121,86 @@ function testimonials() {
   return `<div class="three-grid">${items.map((item) => `<article class="testimonial"><span class="quote">“</span><blockquote>${escapeHtml(item.quote)}</blockquote><div class="person"><div>${escapeHtml(item.name.charAt(0))}</div><p><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.role)}</span></p></div></article>`).join("")}</div>`
 }
 
+function planLimits(plan) {
+  const limits = [
+    translate("sections.pricing.waterPoints", { count: plan.maxWaterPoints }),
+    translate("sections.pricing.authorizedUsers", { count: plan.maxAuthorizedUsers }),
+  ]
+  if (plan.technicalVisitsIncluded) limits.push(translate("sections.pricing.visits"))
+  return `<ul class="plan-limits">${limits.map((limit) => `<li>${icon("check", 18)}${escapeHtml(limit)}</li>`).join("")}</ul>`
+}
+
+function planLink(plan, label, name) {
+  const accessibleLabel = escapeHtml(`${label} · ${name}`)
+  return `<a class="button button--outline" href="#contact" data-plan="${plan}" aria-label="${accessibleLabel}">${label} ${icon("arrow", 17)}</a>`
+}
+
+function paidPlanCard(plan) {
+  const name = planName(plan.plan, translate)
+  const currencyLocale = plan.currency === "PEN" ? "es-PE" : i18next.language
+  const price = new Intl.NumberFormat(currencyLocale, {
+    style: "currency",
+    currency: plan.currency,
+    currencyDisplay: "narrowSymbol",
+  }).format(plan.monthlyPrice)
+  const period = plan.billingPeriodDays === 30
+    ? translate("sections.pricing.month")
+    : `/ ${translate("sections.pricing.days", { count: plan.billingPeriodDays })}`
+
+  return `<article class="plan-card">
+    <h4>${escapeHtml(name)}</h4>
+    <p class="plan-price">${escapeHtml(price)} <span>${period}</span></p>
+    ${planLimits(plan)}
+    ${planLink(plan.plan, translate("sections.pricing.choose"), name)}
+  </article>`
+}
+
+function trialPlanCard(plan) {
+  const name = planName(plan.plan, translate)
+  return `<article class="plan-trial">
+    <div>
+      <h3>${escapeHtml(name)}</h3>
+      <p>${translate("sections.pricing.days", { count: plan.billingPeriodDays })}</p>
+      ${planLimits(plan)}
+    </div>
+    ${planLink(plan.plan, translate("sections.pricing.trialCta"), name)}
+  </article>`
+}
+
 function plansMarkup() {
-  return `<div class="plans">${plans.map((plan, index) => `<article class="plan-card ${index === 1 ? "plan-card--featured" : ""}">${index === 1 ? `<span class="plan-badge">${translate("sections.pricing.pro.badge")}</span>` : ""}<h3>${translate(`sections.pricing.${plan.id}.name`)}</h3><p>${translate(`sections.pricing.${plan.id}.audience`)}</p><div class="price">${plan.price}<span>${translate("sections.pricing.month")}</span></div><ul>${plan.features.map((feature) => `<li>${icon("check", 18)}${translate(`sections.pricing.${plan.id}.features.${feature}`)}</li>`).join("")}</ul>${button(translate(`sections.pricing.${plan.id}.cta`), "#contact", index === 0)}</article>`).join("")}</div>`
+  const trial = plans.find((plan) => plan.segment === "TRIAL")
+  const groups = [
+    { segment: "HOME", id: "home", title: translate("sections.pricing.homes") },
+    { segment: "BUSINESS", id: "business", title: translate("sections.pricing.businesses") },
+  ]
+  const paidGroups = groups.map(({ segment, id, title }) => {
+    const available = plans.filter((plan) => plan.segment === segment && plan.purchasable)
+    if (!available.length) return ""
+    available.sort((first, second) => first.monthlyPrice - second.monthlyPrice)
+    return `<section class="plan-group" id="plans-${id}" aria-labelledby="plans-title-${id}">
+      <h3 id="plans-title-${id}">${title}</h3>
+      <div class="plan-grid">${available.map(paidPlanCard).join("")}</div>
+    </section>`
+  })
+  return `
+    ${catalogUnavailable ? `<p class="plans-status">${translate("sections.pricing.fallback")}</p>` : ""}
+    ${trial ? trialPlanCard(trial) : ""}
+    ${paidGroups.join("")}
+  `
+}
+
+async function refreshPlans() {
+  const catalog = await fetchPlanCatalog()
+  if (catalog) plans = catalog
+  catalogUnavailable = !catalog
+
+  const pricing = document.querySelector("#plan-catalog")
+  const focusedPlan = pricing.contains(document.activeElement) ? document.activeElement.dataset.plan : null
+  pricing.innerHTML = plansMarkup()
+  if (focusedPlan) {
+    const target = pricing.querySelector(`[data-plan="${focusedPlan}"]`) ?? document.querySelector("#pricing")
+    target.focus({ preventScroll: true })
+  }
 }
 
 function faqMarkup() {
@@ -129,6 +210,14 @@ function faqMarkup() {
 
 function contactForm() {
   return `<form class="contact-form" id="contact-form" action="${contactEndpoint}" method="post" novalidate>
+    <input type="hidden" name="plan">
+    <div class="form-plan" hidden>
+      <div>
+        <span>${translate("form.selectedPlan")}</span>
+        <strong data-selected-plan></strong>
+      </div>
+      <button type="button" data-clear-plan>${translate("form.removePlan")}</button>
+    </div>
     <label>${translate("form.name")}
       <input name="name" placeholder="${translate("form.namePlaceholder")}" autocomplete="name" required>
       <span class="field-error" id="name-error" hidden>${icon("alert", 14)}${translate("form.errors.name")}</span>
@@ -209,7 +298,7 @@ function render() {
       ${section({ eyebrow: translate("sections.solutions.eyebrow"), title: translate("sections.solutions.title"), id: "solutions", soft: true, content: segmentCards() })}
       ${section({ eyebrow: translate("sections.features.eyebrow"), title: translate("sections.features.title"), id: "features", content: infoCards(featureCards, "sections.features.cards") })}
       ${section({ eyebrow: translate("sections.stories.eyebrow"), title: translate("sections.stories.title"), id: "testimonies", content: testimonials() })}
-      ${section({ eyebrow: translate("sections.pricing.eyebrow"), title: translate("sections.pricing.title"), id: "pricing", content: plansMarkup() })}
+      ${section({ eyebrow: translate("sections.pricing.eyebrow"), title: translate("sections.pricing.title"), id: "pricing", content: `<div class="plan-catalog" id="plan-catalog">${plansMarkup()}</div>` })}
       ${section({ eyebrow: translate("sections.faq.eyebrow"), title: translate("sections.faq.title"), id: "faq", content: faqMarkup() })}
       <section class="contact-section" id="contact" tabindex="-1">
         <div class="container contact-grid">
@@ -268,7 +357,15 @@ function bindEvents() {
     })
   })
 
+  document.querySelector("#plan-catalog").addEventListener("click", (event) => {
+    const link = event.target.closest("[data-plan]")
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    selectContactPlan(link.dataset.plan, translate)
+    document.getElementById("contact").focus({ preventScroll: true })
+  })
+
   bindContactForm(document.querySelector("#contact-form"), translate)
 }
 
 render()
+void refreshPlans()

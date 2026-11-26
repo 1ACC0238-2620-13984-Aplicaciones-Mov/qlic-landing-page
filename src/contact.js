@@ -1,3 +1,5 @@
+import { planName } from "./plans.js"
+
 export const contactEndpoint = "https://formspree.io/f/mqpqjdpw"
 
 const fields = ["name", "email", "message"]
@@ -32,6 +34,12 @@ function showFeedback(translate) {
   const feedback = activeForm.querySelector(".form-feedback")
   feedback.dataset.state = status
   feedback.textContent = feedbackKeys[status] ? translate(feedbackKeys[status]) : ""
+
+  const plan = activeForm.elements.plan.value
+  const summary = activeForm.querySelector(".form-plan")
+  summary.hidden = !plan
+  summary.querySelector("[data-selected-plan]").textContent = plan ? planName(plan, translate) : ""
+  summary.querySelector("[data-clear-plan]").disabled = pending
 }
 
 function isValid(field, value) {
@@ -43,12 +51,25 @@ export function saveContactDraft() {
   draft = new FormData(activeForm)
 }
 
+export function selectContactPlan(plan, translate) {
+  if (status === "sending") return
+  activeForm.elements.plan.value = plan
+  status = "idle"
+  showFeedback(translate)
+}
+
 export function bindContactForm(form, translate) {
   activeForm = form
   for (const field of fields) {
     form.elements[field].value = draft?.get(field) ?? ""
   }
+  form.elements.plan.value = draft?.get("plan") ?? ""
   showFeedback(translate)
+
+  form.querySelector("[data-clear-plan]").addEventListener("click", () => {
+    selectContactPlan("", translate)
+    form.elements.name.focus()
+  })
 
   form.addEventListener("input", ({ target }) => {
     if (status === "sending" || !fields.includes(target.name)) return
@@ -73,6 +94,9 @@ export function bindContactForm(form, translate) {
     }
 
     for (const field of fields) data.set(field, data.get(field).trim())
+    const plan = data.get("plan")
+    if (plan) data.set("plan", `${planName(plan, translate)} (${plan})`)
+    else data.delete("plan")
     status = "sending"
     showFeedback(translate)
     const controller = new AbortController()
@@ -86,6 +110,7 @@ export function bindContactForm(form, translate) {
       })
       if (response.ok) {
         activeForm.reset()
+        activeForm.elements.plan.value = ""
         draft = undefined
         status = "success"
       } else {
