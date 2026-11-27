@@ -2,22 +2,22 @@ export const teamMembers = [
   {
     name: "Avila Palacios, Aaron Alexander",
     responsibilityKey: "team.members.aaron",
-    initials: "AA",
+    photo: "aaron-avila.webp",
   },
   {
     name: "Briceño Llanos, Ayrton Omar",
     responsibilityKey: "team.members.ayrton",
-    initials: "AO",
+    photo: "ayrton-briceno.webp",
   },
   {
     name: "Conde Huashuayo, Sebasthian Alex",
     responsibilityKey: "team.members.sebasthian",
-    initials: "SA",
+    photo: "sebasthian-conde.webp",
   },
   {
     name: "Condori Lozano, Alessandro Ramiro",
     responsibilityKey: "team.members.alessandro",
-    initials: "AR",
+    photo: "alessandro-condori.webp",
   },
 ]
 

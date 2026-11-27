@@ -114,7 +114,12 @@ function infoCards(cards, translationPath) {
 }
 
 function teamCards() {
-  return `<div class="team-grid">${teamMembers.map((member) => `<article class="team-card"><div aria-hidden="true" class="team-card__avatar">${member.initials}</div><div><h3>${escapeHtml(member.name)}</h3><p>${translate(member.responsibilityKey)}</p></div></article>`).join("")}</div>`
+  return `<div class="team-grid">${teamMembers.map((member) => `
+    <article class="team-card">
+      <img class="team-card__photo" src="${import.meta.env.BASE_URL}team/${member.photo}" width="144" height="144" alt="" loading="lazy" decoding="async">
+      <h3>${escapeHtml(member.name)}</h3>
+      <p>${translate(member.responsibilityKey)}</p>
+    </article>`).join("")}</div>`
 }
 
 function segmentCards() {
