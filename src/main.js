@@ -111,10 +111,14 @@ function productWalkthrough() {
           <h3>${translate("sections.product.videoTitle")}</h3>
           <p>${translate("sections.product.videoDescription")}</p>
         </figcaption>
-        <video controls preload="metadata" playsinline aria-describedby="product-video-description">
-          <source src="${import.meta.env.BASE_URL}videos/about-the-product.mp4" type="video/mp4">
-          ${translate("sections.product.videoFallback")}
-        </video>
+        <iframe
+          src="https://www.youtube.com/embed/7ZnbcNBncN8"
+          title="${translate("sections.product.videoTitle")}" 
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          aria-describedby="product-video-description"></iframe>
         <p class="sr-only" id="product-video-description">${translate("sections.product.videoDescription")}</p>
       </figure>
     </div>

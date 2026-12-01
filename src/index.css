@@ -112,7 +112,7 @@ p { color: var(--secondary); font-size: 16px; line-height: 1.6; }
 .product-video .eyebrow { margin-bottom: 12px; }
 .product-video h3 { color: #072b47; font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; }
 .product-video p { margin-top: 12px; }
-.product-video video { width: 100%; display: block; border-radius: 12px; background: #071b2b; aspect-ratio: 16 / 9; }
+.product-video iframe { width: 100%; display: block; border: 0; border-radius: 12px; background: #071b2b; aspect-ratio: 16 / 9; }
 
 .team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .team-card { padding: 24px 16px; text-align: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
