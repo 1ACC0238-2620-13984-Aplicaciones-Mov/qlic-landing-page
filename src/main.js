@@ -1,7 +1,20 @@
 import i18next from "i18next"
 import { localeResources } from "./locales/index.ts"
-import { aboutCards, featureCards, mobileNavigationItems, navigationItems, segments, teamMembers, visibilityCards } from "./content.js"
-import { bindContactForm, contactEndpoint, saveContactDraft, selectContactPlan } from "./contact.js"
+import {
+  aboutCards,
+  featureCards,
+  mobileNavigationItems,
+  navigationItems,
+  segments,
+  teamMembers,
+  visibilityCards,
+} from "./content.js"
+import {
+  bindContactForm,
+  contactEndpoint,
+  saveContactDraft,
+  selectContactPlan,
+} from "./contact.js"
 import { fallbackPlans, fetchPlanCatalog, planName } from "./plans.js"
 import { applyPageLanguage } from "./seo.js"
 import "./index.css"
@@ -9,7 +22,8 @@ import "./index.css"
 const storageKey = "qlic-locale"
 const seoKeywords = {
   en: "Qlic, smart water monitoring, leak detection, water consumption, home, business",
-  "es-419": "Qlic, monitoreo inteligente de agua, detección de fugas, consumo de agua, hogar, negocio",
+  "es-419":
+    "Qlic, monitoreo inteligente de agua, detección de fugas, consumo de agua, hogar, negocio",
 }
 let initialLocale = "en"
 try {
@@ -45,9 +59,11 @@ function translate(key, options) {
 
 function icon(name, size = 20) {
   const paths = {
-    alert: '<path d="M12 9v4"/><path d="M12 17h.01"/><path d="m10.3 3.7-7.8 14.3a2 2 0 0 0 1.8 3h15.4a2 2 0 0 0 1.8-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/>',
+    alert:
+      '<path d="M12 9v4"/><path d="M12 17h.01"/><path d="m10.3 3.7-7.8 14.3a2 2 0 0 0 1.8 3h15.4a2 2 0 0 0 1.8-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/>',
     arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
-    building: '<path d="M4 21h16M6 21V5l6-2v18M12 8h4l2 2v11"/><path d="M9 8v.01M9 12v.01M9 16v.01M15 13v.01M15 17v.01"/>',
+    building:
+      '<path d="M4 21h16M6 21V5l6-2v18M12 8h4l2 2v11"/><path d="M9 8v.01M9 12v.01M9 16v.01M15 13v.01M15 17v.01"/>',
     chart: '<path d="M4 19V9M10 19V5M16 19v-7M22 19V2"/><path d="M2 19h22"/>',
     check: '<path d="m5 12 4 4 10-10"/>',
     chevron: '<path d="m7 10 5 5 5-5"/>',
@@ -56,7 +72,8 @@ function icon(name, size = 20) {
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     pressure: '<circle cx="12" cy="12" r="9"/><path d="m12 12 4-4M7 17h10"/>',
     report: '<path d="M6 2h9l4 4v16H6zM14 2v5h5M9 12h6M9 16h6"/>',
-    temperature: '<path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M12 8v8"/>',
+    temperature:
+      '<path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M12 8v8"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
   }
   return `<svg aria-hidden="true" fill="none" height="${size}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="${size}">${paths[name] ?? ""}</svg>`
@@ -69,11 +86,24 @@ function logo() {
 }
 
 function button(label, href = "#", outline = false, extra = "") {
-  return `<a class="button ${outline ? "button--outline" : "button--primary"} ${extra}" href="${href}">${label}</a>`
+  return `<a class="button ${
+    outline ? "button--outline" : "button--primary"
+  } ${extra}" href="${href}">${label}</a>`
 }
 
-function section({ eyebrow, title, intro = "", id = "", soft = false, content }) {
-  return `<section class="section ${soft ? "section--soft" : ""}"${id ? ` id="${id}" tabindex="-1"` : ""}><div class="container"><div class="section-heading"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2>${intro ? `<p>${intro}</p>` : ""}</div>${content}</div></section>`
+function section({
+  eyebrow,
+  title,
+  intro = "",
+  id = "",
+  soft = false,
+  content,
+}) {
+  return `<section class="section ${soft ? "section--soft" : ""}"${
+    id ? ` id="${id}" tabindex="-1"` : ""
+  }><div class="container"><div class="section-heading"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2>${
+    intro ? `<p>${intro}</p>` : ""
+  }</div>${content}</div></section>`
 }
 
 function hero() {
@@ -130,12 +160,16 @@ function infoCards(cards, translationPath) {
 }
 
 function teamCards() {
-  return `<div class="team-grid">${teamMembers.map((member) => `
+  return `<div class="team-grid">${teamMembers
+    .map(
+      (member) => `
     <article class="team-card">
       <img class="team-card__photo" src="${import.meta.env.BASE_URL}team/${member.photo}" width="144" height="144" alt="" loading="lazy" decoding="async">
       <h3>${escapeHtml(member.name)}</h3>
       <p>${translate(member.responsibilityKey)}</p>
-    </article>`).join("")}</div>`
+    </article>`,
+    )
+    .join("")}</div>`
 }
 
 function segmentCards() {
@@ -150,9 +184,12 @@ function testimonials() {
 function planLimits(plan) {
   const limits = [
     translate("sections.pricing.waterPoints", { count: plan.maxWaterPoints }),
-    translate("sections.pricing.authorizedUsers", { count: plan.maxAuthorizedUsers }),
+    translate("sections.pricing.authorizedUsers", {
+      count: plan.maxAuthorizedUsers,
+    }),
   ]
-  if (plan.technicalVisitsIncluded) limits.push(translate("sections.pricing.visits"))
+  if (plan.technicalVisitsIncluded)
+    limits.push(translate("sections.pricing.visits"))
   return `<ul class="plan-limits">${limits.map((limit) => `<li>${icon("check", 18)}${escapeHtml(limit)}</li>`).join("")}</ul>`
 }
 
@@ -169,9 +206,10 @@ function paidPlanCard(plan) {
     currency: plan.currency,
     currencyDisplay: "narrowSymbol",
   }).format(plan.monthlyPrice)
-  const period = plan.billingPeriodDays === 30
-    ? translate("sections.pricing.month")
-    : `/ ${translate("sections.pricing.days", { count: plan.billingPeriodDays })}`
+  const period =
+    plan.billingPeriodDays === 30
+      ? translate("sections.pricing.month")
+      : `/ ${translate("sections.pricing.days", { count: plan.billingPeriodDays })}`
 
   return `<article class="plan-card">
     <h4>${escapeHtml(name)}</h4>
@@ -197,10 +235,16 @@ function plansMarkup() {
   const trial = plans.find((plan) => plan.segment === "TRIAL")
   const groups = [
     { segment: "HOME", id: "home", title: translate("sections.pricing.homes") },
-    { segment: "BUSINESS", id: "business", title: translate("sections.pricing.businesses") },
+    {
+      segment: "BUSINESS",
+      id: "business",
+      title: translate("sections.pricing.businesses"),
+    },
   ]
   const paidGroups = groups.map(({ segment, id, title }) => {
-    const available = plans.filter((plan) => plan.segment === segment && plan.purchasable)
+    const available = plans.filter(
+      (plan) => plan.segment === segment && plan.purchasable,
+    )
     if (!available.length) return ""
     available.sort((first, second) => first.monthlyPrice - second.monthlyPrice)
     return `<section class="plan-group" id="plans-${id}" aria-labelledby="plans-title-${id}">
@@ -209,7 +253,11 @@ function plansMarkup() {
     </section>`
   })
   return `
-    ${catalogUnavailable ? `<p class="plans-status">${translate("sections.pricing.fallback")}</p>` : ""}
+    ${
+      catalogUnavailable
+        ? `<p class="plans-status">${translate("sections.pricing.fallback")}</p>`
+        : ""
+    }
     ${trial ? trialPlanCard(trial) : ""}
     ${paidGroups.join("")}
   `
@@ -221,23 +269,31 @@ async function refreshPlans() {
   catalogUnavailable = !catalog
 
   const pricing = document.querySelector("#plan-catalog")
-  const focusedPlan = pricing.contains(document.activeElement) ? document.activeElement.dataset.plan : null
+  const focusedPlan = pricing.contains(document.activeElement)
+    ? document.activeElement.dataset.plan
+    : null
   pricing.innerHTML = plansMarkup()
   if (focusedPlan) {
-    const target = pricing.querySelector(`[data-plan="${focusedPlan}"]`) ?? document.querySelector("#pricing")
+    const target =
+      pricing.querySelector(`[data-plan="${focusedPlan}"]`) ??
+      document.querySelector("#pricing")
     target.focus({ preventScroll: true })
   }
 }
 
 function faqMarkup() {
   const items = translate("sections.faq.items", { returnObjects: true })
-  return `<div class="accordions">${items.map((item, index) => {
-    const open = openFaqs.has(index)
-    return `<article class="accordion">
+  return `<div class="accordions">${items
+    .map((item, index) => {
+      const open = openFaqs.has(index)
+      return `<article class="accordion">
       <button type="button" aria-controls="faq-answer-${index}" aria-expanded="${open}" data-faq="${index}">${escapeHtml(item.question)}${icon("chevron")}</button>
-      <p id="faq-answer-${index}"${open ? "" : " hidden"}>${escapeHtml(item.answer)}</p>
+      <p id="faq-answer-${index}"${
+        open ? "" : " hidden"
+      }>${escapeHtml(item.answer)}</p>
     </article>`
-  }).join("")}</div>`
+    })
+    .join("")}</div>`
 }
 
 function contactForm() {
@@ -273,7 +329,14 @@ function contactForm() {
 
 function footer() {
   const groups = [
-    { title: "company", links: [["about", "about-us"], ["team", "team"], ["contact", "contact"]] },
+    {
+      title: "company",
+      links: [
+        ["about", "about-us"],
+        ["team", "team"],
+        ["contact", "contact"],
+      ],
+    },
     { title: "help", links: [["faq", "faq"]] },
     { title: "community", links: [["stories", "testimonies"]] },
   ]
@@ -283,10 +346,14 @@ function footer() {
   return `<footer><div class="container">
     <div class="footer-top">
       <div class="footer-brand">${logo()}<p>${translate("footer.description")}</p></div>
-      <div class="footer-links">${groups.map(({ title, links }) => `<div>
+      <div class="footer-links">${groups
+        .map(
+          ({ title, links }) => `<div>
         <h3>${translate(`footer.${title}`)}</h3>
         ${links.map(([label, target]) => `<a href="#${target}">${translate(`footer.${label}`)}</a>`).join("")}
-      </div>`).join("")}</div>
+      </div>`,
+        )
+        .join("")}</div>
     </div>
     <div class="footer-bottom"><span>${translate("footer.rights")}</span><a href="${termsUrl}">${translate("footer.terms")}</a></div>
   </div></footer>`
@@ -304,8 +371,12 @@ function navbar() {
         <label class="language">
           <span class="sr-only">${translate("nav.language")}</span>
           <select id="language-select">
-            <option value="en" lang="en" ${locale === "en" ? "selected" : ""}>EN</option>
-            <option value="es-419" lang="es-419" ${locale === "es-419" ? "selected" : ""}>ES</option>
+            <option value="en" lang="en" ${
+              locale === "en" ? "selected" : ""
+            }>EN</option>
+            <option value="es-419" lang="es-419" ${
+              locale === "es-419" ? "selected" : ""
+            }>ES</option>
           </select>
         </label>
         ${button(translate("nav.contact"), "#contact")}
@@ -313,9 +384,13 @@ function navbar() {
       </div>
     </div>
     <nav aria-label="${translate("nav.label")}" class="mobile-nav" id="mobile-navigation" hidden>
-      ${mobileNavigationItems.map(({ id, href }) => id === "contact"
-        ? `<a href="${href}" class="mobile-nav__cta">${translate("nav.contact")} ${icon("arrow", 17)}</a>`
-        : `<a href="${href}">${translate(`nav.${id}`)}</a>`).join("")}
+      ${mobileNavigationItems
+        .map(({ id, href }) =>
+          id === "contact"
+            ? `<a href="${href}" class="mobile-nav__cta">${translate("nav.contact")} ${icon("arrow", 17)}</a>`
+            : `<a href="${href}">${translate(`nav.${id}`)}</a>`,
+        )
+        .join("")}
     </nav>
   </header>`
 }
@@ -358,18 +433,20 @@ function render() {
 }
 
 function bindEvents() {
-  document.querySelector("#language-select").addEventListener("change", async (event) => {
-    const locale = event.currentTarget.value
-    saveContactDraft()
-    try {
-      localStorage.setItem(storageKey, locale)
-    } catch {
-      // Apply the language for this visit even if the preference cannot be stored.
-    }
-    await i18next.changeLanguage(locale)
-    render()
-    document.querySelector("#language-select").focus({ preventScroll: true })
-  })
+  document
+    .querySelector("#language-select")
+    .addEventListener("change", async (event) => {
+      const locale = event.currentTarget.value
+      saveContactDraft()
+      try {
+        localStorage.setItem(storageKey, locale)
+      } catch {
+        // Apply the language for this visit even if the preference cannot be stored.
+      }
+      await i18next.changeLanguage(locale)
+      render()
+      document.querySelector("#language-select").focus({ preventScroll: true })
+    })
 
   const menuButton = document.querySelector("#mobile-menu-toggle")
   const mobileNav = document.querySelector("#mobile-navigation")
@@ -377,7 +454,10 @@ function bindEvents() {
   function setMobileMenu(open) {
     mobileNav.hidden = !open
     menuButton.setAttribute("aria-expanded", String(open))
-    menuButton.setAttribute("aria-label", translate(open ? "nav.closeMenu" : "nav.openMenu"))
+    menuButton.setAttribute(
+      "aria-label",
+      translate(open ? "nav.closeMenu" : "nav.openMenu"),
+    )
     menuButton.innerHTML = icon(open ? "x" : "menu")
   }
 
@@ -388,7 +468,8 @@ function bindEvents() {
     menuButton.focus()
   })
   header.addEventListener("focusout", (event) => {
-    if (!mobileNav.hidden && !header.contains(event.relatedTarget)) setMobileMenu(false)
+    if (!mobileNav.hidden && !header.contains(event.relatedTarget))
+      setMobileMenu(false)
   })
   mobileNav.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => {
@@ -399,7 +480,9 @@ function bindEvents() {
 
   document.querySelectorAll("[data-faq]").forEach((buttonElement) => {
     buttonElement.addEventListener("click", () => {
-      const answer = document.querySelector(`#${buttonElement.getAttribute("aria-controls")}`)
+      const answer = document.querySelector(
+        `#${buttonElement.getAttribute("aria-controls")}`,
+      )
       const open = buttonElement.getAttribute("aria-expanded") === "true"
       const faq = Number(buttonElement.dataset.faq)
       if (open) openFaqs.delete(faq)
@@ -411,7 +494,14 @@ function bindEvents() {
 
   document.querySelector("#plan-catalog").addEventListener("click", (event) => {
     const link = event.target.closest("[data-plan]")
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    if (
+      !link ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return
     selectContactPlan(link.dataset.plan, translate)
     document.getElementById("contact").focus({ preventScroll: true })
   })
