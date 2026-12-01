@@ -172,6 +172,20 @@ function teamCards() {
     .join("")}</div>`
 }
 
+function teamVideo() {
+  const videoUrl =
+    "https://upcedupe-my.sharepoint.com/personal/u202311077_upc_edu_pe/_layouts/15/stream.aspx?id=%2Fpersonal%2Fu202311077%5Fupc%5Fedu%5Fpe%2FDocuments%2F1130%2Emp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0&ga=1&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2E0ea3c2b1%2D330f%2D41bc%2Dbfb4%2D8929f8d7bac9"
+
+  return `<aside class="product-video team-video" aria-label="${translate("sections.team.videoTitle")}">
+    <div>
+      <span class="eyebrow">${translate("sections.team.videoEyebrow")}</span>
+      <h3>${translate("sections.team.videoTitle")}</h3>
+      <p>${translate("sections.team.videoDescription")}</p>
+    </div>
+    <a class="button button--primary" href="${videoUrl}" target="_blank" rel="noopener noreferrer">${translate("sections.team.videoCta")} ${icon("arrow", 18)}</a>
+  </aside>`
+}
+
 function segmentCards() {
   return `<div class="segment-grid">${segments.map((segment, index) => `<article class="segment-card"><div class="segment-visual segment-visual--${index + 1}"><span class="segment-icon">${icon(segment.icon, 30)}</span><div class="mini-dashboard"><span></span><span></span><span></span><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48 C35 48 40 15 70 26 S110 45 137 22 S170 8 200 17"/></svg></div></div><div class="segment-card__body"><h3>${translate(`sections.solutions.${segment.id}.title`)}</h3><p>${translate(`sections.solutions.${segment.id}.text`)}</p><a href="#contact">${translate(`sections.solutions.${segment.id}.link`)} ${icon("arrow", 18)}</a></div></article>`).join("")}</div>`
 }
@@ -404,7 +418,7 @@ function render() {
       ${productWalkthrough()}
       ${section({ eyebrow: translate("sections.visibility.eyebrow"), title: translate("sections.visibility.title"), intro: translate("sections.visibility.intro"), content: infoCards(visibilityCards, "sections.visibility.cards") })}
       ${section({ eyebrow: translate("sections.about.eyebrow"), title: translate("sections.about.title"), id: "about-us", content: infoCards(aboutCards, "sections.about.cards") })}
-      ${section({ eyebrow: translate("sections.team.eyebrow"), title: translate("sections.team.title"), intro: translate("sections.team.intro"), id: "team", content: teamCards() })}
+      ${section({ eyebrow: translate("sections.team.eyebrow"), title: translate("sections.team.title"), intro: translate("sections.team.intro"), id: "team", content: teamCards() + teamVideo() })}
       ${section({ eyebrow: translate("sections.solutions.eyebrow"), title: translate("sections.solutions.title"), id: "solutions", soft: true, content: segmentCards() })}
       ${section({ eyebrow: translate("sections.features.eyebrow"), title: translate("sections.features.title"), id: "features", content: infoCards(featureCards, "sections.features.cards") })}
       ${section({ eyebrow: translate("sections.stories.eyebrow"), title: translate("sections.stories.title"), id: "testimonies", content: testimonials() })}

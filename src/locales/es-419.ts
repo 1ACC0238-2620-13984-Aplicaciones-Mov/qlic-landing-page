@@ -75,6 +75,11 @@ export const es419 = {
       title: "Nuestro equipo",
       intro:
         "Cuatro personas construyendo una forma más clara de gestionar el agua.",
+      videoEyebrow: "SOBRE EL EQUIPO",
+      videoTitle: "Conoce al equipo WASD",
+      videoDescription:
+        "Mira cómo el equipo investigó, diseñó, desarrolló y validó Qlic durante el ciclo del proyecto.",
+      videoCta: "Ver video en Stream",
     },
     solutions: {
       eyebrow: "HECHO PARA TU ESPACIO",

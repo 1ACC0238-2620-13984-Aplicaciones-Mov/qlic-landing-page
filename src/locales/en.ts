@@ -67,6 +67,11 @@ export const en = {
       eyebrow: "THE PEOPLE BEHIND QLIC",
       title: "Our Team",
       intro: "Four people building a clearer way to manage water.",
+      videoEyebrow: "ABOUT THE TEAM",
+      videoTitle: "Meet the WASD team",
+      videoDescription:
+        "See how the team researched, designed, developed, and validated Qlic throughout the project cycle.",
+      videoCta: "Watch on Stream",
     },
     solutions: {
       eyebrow: "MADE FOR YOUR SPACE",
