@@ -107,6 +107,12 @@ p { color: var(--secondary); font-size: 16px; line-height: 1.6; }
 .walkthrough__steps li::marker { color: var(--primary); font-weight: 600; }
 .walkthrough__steps h3 { display: inline; }
 .walkthrough__steps p { margin-top: 9px; }
+.product-video { margin: 32px 0 0; padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(20px, 3vw, 40px); align-items: center; border: 1px solid #dce5ef; border-radius: 18px; background: #fff; box-shadow: 0 16px 36px rgb(39 61 90 / .08); }
+.product-video figcaption { margin: 0; }
+.product-video .eyebrow { margin-bottom: 12px; }
+.product-video h3 { color: #072b47; font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; }
+.product-video p { margin-top: 12px; }
+.product-video video { width: 100%; display: block; border-radius: 12px; background: #071b2b; aspect-ratio: 16 / 9; }
 
 .team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .team-card { padding: 24px 16px; text-align: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
@@ -223,6 +229,7 @@ footer { --focus-ring: #acc3ff; padding: 72px 0 28px; color: #e5e7eb; background
 @media (max-width: 740px) {
   .hero__grid { grid-template-columns: minmax(0, 1fr); }
   .hero__preview { width: min(100%, 520px); }
+  .product-video { grid-template-columns: 1fr; }
   .plan-grid { grid-template-columns: minmax(0, 1fr); }
 }
 

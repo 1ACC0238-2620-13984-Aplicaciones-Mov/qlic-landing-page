@@ -102,6 +102,10 @@ export const en = {
     },
     product: {
       title: "How Qlic works",
+      videoEyebrow: "ABOUT THE PRODUCT",
+      videoTitle: "See Qlic in action",
+      videoDescription: "A short overview of how Qlic helps monitor water consumption and act on unusual usage.",
+      videoFallback: "Your browser does not support embedded video. Download the video to watch it.",
       steps: [
         {
           title: "Connect a meter",

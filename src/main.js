@@ -105,6 +105,18 @@ function productWalkthrough() {
       <ol class="three-grid walkthrough__steps">
         ${steps.map(({ title, text }) => `<li><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></li>`).join("")}
       </ol>
+      <figure class="product-video">
+        <figcaption>
+          <span class="eyebrow">${translate("sections.product.videoEyebrow")}</span>
+          <h3>${translate("sections.product.videoTitle")}</h3>
+          <p>${translate("sections.product.videoDescription")}</p>
+        </figcaption>
+        <video controls preload="metadata" playsinline aria-describedby="product-video-description">
+          <source src="${import.meta.env.BASE_URL}videos/about-the-product.mp4" type="video/mp4">
+          ${translate("sections.product.videoFallback")}
+        </video>
+        <p class="sr-only" id="product-video-description">${translate("sections.product.videoDescription")}</p>
+      </figure>
     </div>
   </section>`
 }

@@ -110,6 +110,10 @@ export const es419 = {
     },
     product: {
       title: "Cómo funciona Qlic",
+      videoEyebrow: "SOBRE EL PRODUCTO",
+      videoTitle: "Mira Qlic en acción",
+      videoDescription: "Una presentación breve de cómo Qlic ayuda a monitorear el consumo de agua y actuar frente a usos inusuales.",
+      videoFallback: "Tu navegador no admite video integrado. Descarga el video para verlo.",
       steps: [
         {
           title: "Conecta un medidor",
